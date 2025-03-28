@@ -1,5 +1,5 @@
 import { defaultSettings } from './config.js';
-import { Chart } from 'chart.js/auto';
+import { Chart } from 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/+esm';
 
 // State management
 const state = {
