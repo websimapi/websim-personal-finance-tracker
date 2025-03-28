@@ -1,5 +1,5 @@
 import { defaultSettings } from './config.js';
-import Chart from 'chart.js';
+import { Chart } from 'chart.js/auto';
 
 // State management
 const state = {
@@ -812,4 +812,3 @@ function init() {
 
 // Start the app
 init();
-
