@@ -1,0 +1,239 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Finance Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="importmap">
+    {
+        "imports": {
+            "chart.js": "https://cdn.jsdelivr.net/npm/chart.js@4.4.0/+esm"
+        }
+    }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Personal Finance Tracker</h1>
+            <div class="time-period">
+                <button id="prevMonth">&lt;</button>
+                <h2 id="currentMonth">May 2023</h2>
+                <button id="nextMonth">&gt;</button>
+            </div>
+        </header>
+        
+        <div class="dashboard">
+            <div class="section summary-card">
+                <h3>Monthly Summary</h3>
+                <div class="summary-stats">
+                    <div class="stat">
+                        <span class="stat-label">Income:</span>
+                        <span id="totalIncome" class="stat-value">$0.00</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Expenses:</span>
+                        <span id="totalExpenses" class="stat-value">$0.00</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Balance:</span>
+                        <span id="balance" class="stat-value">$0.00</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-header">
+                    <h3>Expenses</h3>
+                    <button id="addExpenseBtn" class="btn-add">+ Add Expense</button>
+                </div>
+                <div class="table-container">
+                    <table id="expensesTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expensesBody">
+                            <!-- Expenses will be added here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-header">
+                    <h3>Income</h3>
+                    <button id="addIncomeBtn" class="btn-add">+ Add Income</button>
+                </div>
+                <div class="table-container">
+                    <table id="incomeTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Source</th>
+                                <th>Amount</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="incomeBody">
+                            <!-- Income entries will be added here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section charts-container">
+                <div class="chart-wrapper">
+                    <h3>Expense Breakdown</h3>
+                    <canvas id="expenseChart"></canvas>
+                </div>
+                <div class="chart-wrapper">
+                    <h3>Monthly Trend</h3>
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for adding/editing expenses -->
+    <div id="expenseModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="expenseModalTitle">Add Expense</h2>
+            <form id="expenseForm">
+                <input type="hidden" id="expenseId">
+                <div class="form-group">
+                    <label for="expenseDate">Date:</label>
+                    <input type="date" id="expenseDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="expenseCategory">Category:</label>
+                    <select id="expenseCategory" required>
+                        <option value="">Select a category</option>
+                        <option value="Housing">Housing</option>
+                        <option value="Utilities">Utilities</option>
+                        <option value="Food">Food</option>
+                        <option value="Transportation">Transportation</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Healthcare">Healthcare</option>
+                        <option value="Debt">Debt</option>
+                        <option value="Savings">Savings</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="expenseDescription">Description:</label>
+                    <input type="text" id="expenseDescription" required>
+                </div>
+                <div class="form-group">
+                    <label for="expenseAmount">Amount ($):</label>
+                    <input type="number" id="expenseAmount" step="0.01" min="0" required>
+                </div>
+                <button type="submit" class="btn">Save</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for adding/editing income -->
+    <div id="incomeModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="incomeModalTitle">Add Income</h2>
+            <form id="incomeForm">
+                <input type="hidden" id="incomeId">
+                <div class="form-group">
+                    <label for="incomeDate">Date:</label>
+                    <input type="date" id="incomeDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="incomeSource">Source:</label>
+                    <select id="incomeSource" required>
+                        <option value="">Select a source</option>
+                        <option value="Salary">Salary</option>
+                        <option value="Freelance">Freelance</option>
+                        <option value="Investment">Investment</option>
+                        <option value="Gift">Gift</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="incomeAmount">Amount ($):</label>
+                    <input type="number" id="incomeAmount" step="0.01" min="0" required>
+                </div>
+                <button type="submit" class="btn">Save</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Settings modal -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Settings</h2>
+            <form id="settingsForm">
+                <h3>Paydays</h3>
+                <div class="form-group">
+                    <label for="paydayFrequency">Pay Frequency:</label>
+                    <select id="paydayFrequency">
+                        <option value="biweekly">Bi-weekly</option>
+                        <option value="monthly">Monthly</option>
+                        <option value="semimonthly">Semi-monthly (15th & 30th)</option>
+                        <option value="weekly">Weekly</option>
+                    </select>
+                </div>
+                <div class="form-group" id="biweeklySettings">
+                    <label for="paydayStartDate">First Payday Date:</label>
+                    <input type="date" id="paydayStartDate">
+                </div>
+                <div class="form-group" id="monthlySettings" style="display: none;">
+                    <label for="monthlyPayday">Payday (day of month):</label>
+                    <input type="number" id="monthlyPayday" min="1" max="31" value="1">
+                </div>
+                <div class="form-group" id="weeklySettings" style="display: none;">
+                    <label for="weeklyPayday">Payday (day of week):</label>
+                    <select id="weeklyPayday">
+                        <option value="1">Monday</option>
+                        <option value="2">Tuesday</option>
+                        <option value="3">Wednesday</option>
+                        <option value="4">Thursday</option>
+                        <option value="5">Friday</option>
+                        <option value="6">Saturday</option>
+                        <option value="0">Sunday</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="expectedPay">Expected Pay Amount:</label>
+                    <input type="number" id="expectedPay" step="0.01" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="dataStorage">Data Storage:</label>
+                    <div class="button-group">
+                        <button type="button" id="exportData" class="btn">Export Data</button>
+                        <button type="button" id="importData" class="btn">Import Data</button>
+                        <input type="file" id="importFile" style="display: none;">
+                    </div>
+                </div>
+                <button type="submit" class="btn">Save Settings</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <button id="settingsBtn" class="btn-settings">
+            <svg viewBox="0 0 24 24" width="24" height="24">
+                <path fill="currentColor" d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/>
+            </svg>
+            Settings
+        </button>
+    </footer>
+
+    <script src="config.js" type="module"></script>
+    <script src="app.js" type="module"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
